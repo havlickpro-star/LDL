@@ -1,5 +1,44 @@
+# Dépendances
 node_modules/
-.next/
+.pnp
+.pnp.js
+
+# Build
 dist/
+dist-ssr/
 build/
+
+# Environnement & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# Journaux
+logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Éditeurs & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Tests
+coverage/
+
+# Cache
+.cache/
+.eslintcache
+.vite/
+.next/
