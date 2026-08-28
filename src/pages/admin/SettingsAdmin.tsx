@@ -198,12 +198,12 @@ function ParamsAdmin() {
         </AdminCard>
       </form>
 
-      <AdminCard title="Données de démonstration" sub="Restaure le catalogue, les catégories, les commandes et les paramètres initiaux de la maquette.">
+      <AdminCard title="Réinitialisation" sub="Vide le catalogue et les commandes, puis restaure les catégories et paramètres initiaux de la plateforme.">
         <button
           onClick={() => setConfirmReset(true)}
           className="flex items-center gap-2.5 border border-danger/50 bg-danger/10 px-5 py-2.5 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-danger transition hover:bg-danger/20"
         >
-          <RefreshCw size={14} /> Réinitialiser la démo
+          <RefreshCw size={14} /> Réinitialiser les données
         </button>
       </AdminCard>
 

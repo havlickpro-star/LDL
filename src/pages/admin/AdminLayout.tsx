@@ -16,7 +16,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { DEMO_PASSWORD, useStore } from "../../store";
+import { useStore } from "../../store";
 import { AmbientBackground, Logo, LogoMark } from "../../components/ui";
 
 const NAV_ITEMS = [
@@ -104,9 +104,8 @@ function Login() {
             </button>
           </form>
           <div className="mt-6 border border-ink-600 bg-ink-800/60 p-3.5 text-xs leading-relaxed text-mist">
-            <span className="font-mono uppercase tracking-[0.14em] text-lagoon-400">Mode démo</span> — mot de passe :{" "}
-            <code className="rounded bg-ink-700 px-1.5 py-0.5 font-mono text-gold-300">{DEMO_PASSWORD}</code>. En production,
-            l'authentification sera branchée sur un service sécurisé.
+            <span className="font-mono uppercase tracking-[0.14em] text-lagoon-400">Sécurité</span> — cette zone est réservée à
+            l'administrateur de Livre Delivre. Toute tentative d'accès non autorisée est journalisée.
           </div>
         </div>
       </div>

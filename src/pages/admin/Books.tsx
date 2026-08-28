@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Copy, Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { CreditCard, Copy, Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { fmtDateShort, fmtMoney, priceInfo, useStore } from "../../store";
 import { Btn, EmptyState, Modal, StatusBadge } from "../../components/ui";
 import { BookCover } from "../../components/book";
@@ -18,6 +18,20 @@ export default function BooksAdmin() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("tous");
   const [toDelete, setToDelete] = useState<string | null>(null);
+  const [payFor, setPayFor] = useState<string | null>(null);
+  const [payUrl, setPayUrl] = useState("");
+
+  const payBook = books.find((b) => b.id === payFor) ?? null;
+  const payActive = payBook ? payBook.paymentUrl || settings.paymentUrl || "" : "";
+
+  const copyLink = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("Lien copié dans le presse-papiers.");
+    } catch {
+      toast("Copie impossible sur ce navigateur.", "danger");
+    }
+  };
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -61,7 +75,15 @@ export default function BooksAdmin() {
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState title="Aucun livre trouvé" sub="Modifiez votre recherche ou ajoutez un nouvel ouvrage à la collection." action={<Btn to="/admin/livres/nouveau" arrow>Ajouter un livre</Btn>} />
+        books.length === 0 ? (
+          <EmptyState
+            title="Votre bibliothèque vous attend"
+            sub="Ajoutez votre premier ouvrage : upload du PDF, analyse automatique des informations et publication en quelques minutes."
+            action={<Btn to="/admin/livres/nouveau" arrow>Ajouter un premier livre</Btn>}
+          />
+        ) : (
+          <EmptyState title="Aucun livre trouvé" sub="Modifiez votre recherche ou ajoutez un nouvel ouvrage à la collection." action={<Btn to="/admin/livres/nouveau" arrow>Ajouter un livre</Btn>} />
+        )
       ) : (
         <div className="overflow-x-auto border border-ink-700 bg-ink-850/50 scrollbar-none">
           <table className="w-full min-w-[900px] text-left text-sm">
@@ -110,6 +132,21 @@ export default function BooksAdmin() {
                     <td className="px-4 py-3 font-mono text-[0.72rem] text-gold-300">{new Intl.NumberFormat("fr-FR").format(b.views)}</td>
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-1.5">
+                        <button
+                          aria-label={`Lien de paiement — ${b.title}`}
+                          title="Lien de paiement"
+                          onClick={() => {
+                            setPayFor(b.id);
+                            setPayUrl(b.paymentUrl ?? "");
+                          }}
+                          className={`rounded-md border p-2 transition ${
+                            b.paymentUrl
+                              ? "border-gold-500/60 bg-gold-500/10 text-gold-300"
+                              : "border-ink-600 text-mist hover:border-gold-500/60 hover:text-gold-300"
+                          }`}
+                        >
+                          <CreditCard size={13} />
+                        </button>
                         <Link to={`/admin/livres/${b.id}/modifier`} aria-label="Modifier" title="Modifier" className="rounded-md border border-ink-600 p-2 text-mist transition hover:border-gold-500/60 hover:text-gold-300">
                           <Pencil size={13} />
                         </Link>
@@ -176,6 +213,71 @@ export default function BooksAdmin() {
             </button>
           </div>
         </div>
+      </Modal>
+
+      {/* ————— Lien de paiement par livre ————— */}
+      <Modal open={Boolean(payFor)} onClose={() => setPayFor(null)}>
+        {payBook && (
+          <div className="p-7">
+            <div className="flex items-start gap-4">
+              <span className="w-12 shrink-0">
+                <BookCover book={payBook} plate={false} className="rounded-sm" />
+              </span>
+              <div>
+                <p className="font-mono text-[0.6rem] uppercase tracking-[0.2em] text-gold-400">Lien de paiement</p>
+                <h3 className="font-display mt-1 text-2xl font-semibold leading-tight text-cream">{payBook.title}</h3>
+                <p className="mt-0.5 text-xs text-dim">{payBook.author}</p>
+              </div>
+            </div>
+
+            <p className="mt-5 text-sm leading-relaxed text-mist">
+              Renseignez l'URL de paiement propre à cet ouvrage. Le bouton « Obtenir ce livre » de sa fiche redirigera les lecteurs vers ce lien.
+            </p>
+            <input
+              className="field-input mt-4"
+              value={payUrl}
+              onChange={(e) => setPayUrl(e.target.value)}
+              placeholder="https://pay.exemple.com/cet-ouvrage"
+              aria-label="URL de paiement du livre"
+            />
+            <p className="mt-2 font-mono text-[0.6rem] uppercase tracking-[0.14em] leading-relaxed text-dim">
+              Laisser vide pour utiliser le lien global configuré dans « Paiements ».
+            </p>
+
+            <div className="mt-5 border border-ink-600 bg-ink-800/60 p-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-mono text-[0.6rem] uppercase tracking-[0.16em] text-dim">Lien actuellement actif</p>
+                {payActive && (
+                  <button
+                    onClick={() => copyLink(payActive)}
+                    className="flex items-center gap-1.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-gold-300 transition hover:text-gold-200"
+                  >
+                    <Copy size={12} /> Copier
+                  </button>
+                )}
+              </div>
+              {payActive ? (
+                <p className="mt-2 break-all font-mono text-[0.72rem] text-lagoon-300">{payActive}</p>
+              ) : (
+                <p className="mt-2 font-mono text-[0.72rem] text-warn">Aucun lien configuré — l'accès sera enregistré comme commande en attente.</p>
+              )}
+            </div>
+
+            <div className="mt-7 flex gap-3">
+              <Btn variant="line" className="flex-1" onClick={() => setPayFor(null)}>Fermer</Btn>
+              <button
+                onClick={() => {
+                  updateBook(payBook.id, { paymentUrl: payUrl.trim() || null });
+                  toast(payUrl.trim() ? `Lien de paiement enregistré pour « ${payBook.title} ».` : `Lien spécifique retiré — le lien global s'appliquera.`, payUrl.trim() ? "ok" : "info");
+                  setPayFor(null);
+                }}
+                className="flex-1 bg-gold-500 px-5 py-3 text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-ink-950 transition-all hover:bg-gold-300 hover:shadow-[0_0_30px_rgba(216,168,91,0.35)]"
+              >
+                Enregistrer
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );

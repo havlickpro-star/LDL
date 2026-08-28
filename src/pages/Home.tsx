@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Compass, Eye, Smartphone, Sparkles, Unlock, Zap } from "lucide-react";
 import { QUOTES } from "../data/seed";
 import { fmtMoney, usePageMeta, useStore } from "../store";
-import { Btn, Eyebrow, Reveal, ScrambleText, SectionHead, useReducedMotion } from "../components/ui";
+import { Btn, Eyebrow, LogoMark, Reveal, ScrambleText, SectionHead, useReducedMotion } from "../components/ui";
 import { BookCard, BookCover, BookRow, PriceTag } from "../components/book";
 
 /* ————— Composition flottante du hero ————— */
@@ -13,6 +13,28 @@ function HeroComposition() {
   const featured = books.filter((b) => b.status === "published" && b.featured).slice(0, 3);
   const fallback = books.filter((b) => b.status === "published").slice(0, 3);
   const trio = featured.length >= 3 ? featured : fallback;
+
+  if (trio.length === 0) {
+    return (
+      <div className="relative flex h-[440px] w-full items-center justify-center lg:h-[560px]" aria-hidden="true">
+        <div className="animate-pulse-soft absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-500/12 blur-[90px] lg:h-[480px] lg:w-[480px]" />
+        <div className="animate-spin-slower absolute left-1/2 top-1/2 h-[330px] w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-gold-500/25 lg:h-[430px] lg:w-[430px]">
+          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-gold-400 shadow-[0_0_12px_rgba(216,168,91,0.9)]" />
+        </div>
+        <div className="animate-spin-slow-rev absolute left-1/2 top-1/2 h-[250px] w-[250px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-lagoon-500/20 lg:h-[320px] lg:w-[320px]">
+          <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-lagoon-400 shadow-[0_0_10px_rgba(121,199,183,0.9)]" />
+        </div>
+        <div className="animate-float relative z-10 flex flex-col items-center gap-6 text-center">
+          <LogoMark className="h-28 w-28 drop-shadow-[0_0_30px_rgba(216,168,91,0.35)]" />
+          <p className="font-mono text-[0.62rem] uppercase tracking-[0.3em] text-mist">
+            La collection s'écrit
+            <span className="animate-blink text-gold-400">_</span>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative h-[440px] w-full lg:h-[560px]" aria-hidden="true">
       {/* halos */}
@@ -187,15 +209,24 @@ export default function Home() {
               <HeroComposition />
             </Reveal>
             <Reveal delay={300} className="lg:hidden">
-              <div className="flex items-end justify-center gap-4 px-2 py-6">
-                {(heroBook ? [heroBook, ...published.filter((b) => b.id !== heroBook.id).slice(0, 2)] : published.slice(0, 3)).map((b, i) => (
-                  <div key={b.id} className={`w-[30%] max-w-[150px] ${i === 1 ? "-translate-y-4" : ""} ${i === 0 ? "rotate-[-5deg]" : i === 2 ? "rotate-[5deg]" : ""}`}>
-                    <Link to={`/livres/${b.slug}`} className="block shadow-book">
-                      <BookCover book={b} eager />
-                    </Link>
-                  </div>
-                ))}
-              </div>
+              {published.length === 0 ? (
+                <div className="flex flex-col items-center gap-5 px-2 py-10 text-center">
+                  <LogoMark className="h-24 w-24 drop-shadow-[0_0_26px_rgba(216,168,91,0.35)]" />
+                  <p className="font-mono text-[0.6rem] uppercase tracking-[0.28em] text-mist">
+                    La collection s'écrit<span className="animate-blink text-gold-400">_</span>
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-end justify-center gap-4 px-2 py-6">
+                  {(heroBook ? [heroBook, ...published.filter((b) => b.id !== heroBook.id).slice(0, 2)] : published.slice(0, 3)).map((b, i) => (
+                    <div key={b.id} className={`w-[30%] max-w-[150px] ${i === 1 ? "-translate-y-4" : ""} ${i === 0 ? "rotate-[-5deg]" : i === 2 ? "rotate-[5deg]" : ""}`}>
+                      <Link to={`/livres/${b.slug}`} className="block shadow-book">
+                        <BookCover book={b} eager />
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
             </Reveal>
           </div>
         </div>
@@ -247,6 +278,8 @@ export default function Home() {
       </section>
 
       {/* ————— SÉLECTION DU MOMENT ————— */}
+      {published.length > 0 && (
+      <>
       <section className="relative border-y border-ink-700/70 bg-ink-950/40 py-24 md:py-28">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHead
@@ -365,6 +398,44 @@ export default function Home() {
           ))}
         </div>
       </section>
+      </>
+      )}
+
+      {/* ————— COLLECTION EN PRÉPARATION (catalogue vide) ————— */}
+      {published.length === 0 && (
+        <section className="relative border-y border-ink-700/70 bg-ink-950/40 py-24 md:py-28">
+          <div className="animate-pulse-soft absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-500/8 blur-[100px]" aria-hidden="true" />
+          <div className="relative mx-auto max-w-3xl px-5 text-center sm:px-8">
+            <Reveal>
+              <span className="inline-flex h-20 w-20 items-center justify-center rounded-full border border-dashed border-gold-500/40">
+                <LogoMark className="h-11 w-11" />
+              </span>
+            </Reveal>
+            <Reveal delay={100}>
+              <h2 className="font-display mt-8 text-4xl font-medium leading-[1.08] text-cream md:text-5xl">
+                La collection <em className="italic text-gold-300">s'écrit</em> en ce moment.
+              </h2>
+            </Reveal>
+            <Reveal delay={190}>
+              <p className="mx-auto mt-6 max-w-xl text-[0.98rem] leading-relaxed text-mist">
+                Les premiers ouvrages rejoignent la bibliothèque très bientôt. Chaque publication apparaîtra
+                automatiquement dans la sélection, les nouveautés et les ouvrages les plus consultés.
+              </p>
+            </Reveal>
+            <Reveal delay={280}>
+              <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+                <Btn to="/contact" arrow>Être informé des premières publications</Btn>
+                <Btn to="/a-propos" variant="line">Découvrir la vision</Btn>
+              </div>
+            </Reveal>
+            <Reveal delay={360}>
+              <p className="mt-8 font-mono text-[0.62rem] uppercase tracking-[0.24em] text-dim">
+                Des ouvrages accessibles · dès {fmtMoney(settings.defaultPrice, settings.currency)}
+              </p>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       <QuotesSection />
 

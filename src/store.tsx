@@ -1,11 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import {
-  DEFAULT_SETTINGS,
-  SEED_BOOKS,
-  SEED_CATEGORIES,
-  SEED_ORDERS,
-} from "./data/seed";
+import { DEFAULT_SETTINGS, SEED_CATEGORIES } from "./data/seed";
 import type { Book, Category, Order, Settings } from "./data/seed";
 
 /* ————— Helpers ————— */
@@ -95,15 +90,15 @@ interface StoreApi extends DataState {
   resetDemo: () => void;
 }
 
-const DATA_KEY = "livredelivre:data:v1";
+const DATA_KEY = "livredelivre:data:v2";
 const SESSION_KEY = "livredelivre:session";
 const PW_KEY = "livredelivre:pw";
-export const DEMO_PASSWORD = "admin-delivre";
+export const DEMO_PASSWORD = "Havlic05";
 
 const seedState = (): DataState => ({
-  books: SEED_BOOKS,
+  books: [],
   categories: SEED_CATEGORIES,
-  orders: SEED_ORDERS,
+  orders: [],
   settings: { ...DEFAULT_SETTINGS },
 });
 
